@@ -38,9 +38,9 @@ def norm(s):
 def price_for(skus):
     s = norm(skus)
     if s == "upto50":
-        return "4,500"
+        return "4,500.00"
     if s == "morethan50":
-        return "5,500"
+        return "5,500.00"
     raise ValueError(f"Unexpected 'Project Size' value: {skus!r}")
 
 
