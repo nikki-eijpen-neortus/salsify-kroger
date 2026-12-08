@@ -1,7 +1,7 @@
 """Fill the Kroger SOW template for one spreadsheet row, keeping all formatting.
 
 Usage: python3 generate_sow.py template.docx row.json out_dir [today=YYYY-MM-DD]
-row.json: {"Company Name": ..., "Number of SKUs": ..., "Approved Start Date": "21-12-2026", ...}
+row.json: {"Company Name": ..., "Project Size": ..., "Approved Start Date": "21-12-2026", ...}
 Writes "<Company> - Kroger Syndication Setup In Salsify - Statement of Work.docx" (and .pdf) into out_dir.
 """
 import datetime as dt
@@ -41,7 +41,7 @@ def price_for(skus):
         return "4,500"
     if s == "morethan50":
         return "5,500"
-    raise ValueError(f"Unexpected 'Number of SKUs' value: {skus!r}")
+    raise ValueError(f"Unexpected 'Project Size' value: {skus!r}")
 
 
 def build_values(row, today):
@@ -56,7 +56,10 @@ def build_values(row, today):
                 values[k] = fmt_date(parse_date(values[k]))
             except ValueError:
                 pass
-    price = price_for(row["Number of SKUs"])
+    size = row.get("Project Size", row.get("Number of SKUs"))  # older sheets used "Number of SKUs"
+    if size is None:
+        raise KeyError("Column 'Project Size' not found in the row")
+    price = price_for(size)
     values["approvedstartdate"] = fmt_date(approved)
     values["price"] = price
     values["todaysdate"] = fmt_date(today)
